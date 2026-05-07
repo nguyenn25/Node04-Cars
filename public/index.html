@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cars App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Cars App</h1>
+
+  <h2>Add a Car</h2>
+
+  <form id="carForm" method="POST" action="/api/cars">
+    <input type="text" id="brand" placeholder="Brand" required>
+    <input type="text" id="make" placeholder="Make" required>
+    <input type="number" id="year" placeholder="Year" required>
+    <input type="text" id="color" placeholder="Color" required>
+    <button type="submit">Add Car</button>
+  </form>
+
+  <h2>Cars</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Brand</th>
+        <th>Year</th>
+        <th>Make</th>
+        <th>Color</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="carsTableBody"></tbody>
+  </table>
+
+  <script>
+    const form = document.getElementById("carForm");
+    const tableBody = document.getElementById("carsTableBody");
+
+    async function loadCars() {
+      const response = await fetch("/api/cars");
+      const cars = await response.json();
+
+      tableBody.innerHTML = "";
+
+      cars.forEach(car => {
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+          <td>${car.brand}</td>
+          <td>${car.year}</td>
+          <td>${car.make}</td>
+          <td>${car.color}</td>
+          <td>
+            <button onclick="deleteCar(${car.id})">[delete]</button>
+            <button onclick="updateCar(${car.id}, '${car.brand}', '${car.make}', ${car.year}, '${car.color}')">[update]</button>  
+          </td>
+        `;
+
+        tableBody.appendChild(row);
+      });
+    }
+
+    async function deleteCar(id) {
+      // Send the DELETE request to the Express server
+      await fetch(`/api/cars/${id}` , {
+        method: "DELETE"
+      });
+      // Refresh the DOM
+      loadCars();
+    }
+
+    async function updateCar(id, oldBrand, oldMake, oldYear, oldColor) {
+      const brand = prompt("Update Brand:", oldBrand) || oldBrand;
+      const year = prompt("Update Year:", oldYear) || oldYear;
+      const make = prompt("Update Make:", oldMake) || oldMake;
+      const color = prompt("Update Color:", oldColor) || oldColor;
+
+      // Send the PUT request
+      await fetch(`/api/cars/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          brand: brand,
+          make: make,
+          year: parseInt(year),
+          color: color
+        })
+      });
+      // Refresh the DOM
+      loadCars();
+    }
+/*
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const newCar = {
+        brand: document.getElementById("brand").value,
+        make: document.getElementById("make").value,
+        year: document.getElementById("year").value,
+        color: document.getElementById("color").value
+      };
+
+      await fetch("/api/cars", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(newCar)
+      });
+
+      form.reset();
+      loadCars();
+    });
+*/
+    loadCars();
+  </script>
+</body>
+</html>
